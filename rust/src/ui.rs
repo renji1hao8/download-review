@@ -179,7 +179,7 @@ struct Review {
     filter: &'static str,
     ready: bool,
     error: Option<String>,
-    receipt: Option<PathBuf>,
+    receipt: Option<(PathBuf, bool)>,
     alert_path: Option<PathBuf>,
     notify_due: bool,
     show_preview: bool,
@@ -597,7 +597,7 @@ impl Review {
                 self.working = false;
                 match result {
                     Ok(path) => {
-                        self.receipt = Some(path.clone());
+                        self.receipt = Some((path.clone(), item.export_pdf));
                         let tx = self.db.transaction()?;
                         store::record(
                             &tx,
@@ -731,6 +731,7 @@ impl Review {
         let item = row.clone();
         let roots = self.roots.clone();
         self.working = true;
+        self.receipt = None;
         self.show_preview = false;
         self.refresh()?;
         self.work(move || {

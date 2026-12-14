@@ -369,6 +369,12 @@ pub fn courses_root() -> PathBuf {
     std::env::var_os("DOWNLOAD_REVIEW_COURSES")
         .map(PathBuf::from)
         .filter(|path| path.is_absolute())
+        .or_else(|| {
+            let root = crate::app_dir().ok()?;
+            let value = fs::read_to_string(root.join("courses-root.txt")).ok()?;
+            let path = PathBuf::from(value.trim());
+            path.is_absolute().then_some(path)
+        })
         .unwrap_or_else(|| {
             shell_folder("Personal")
                 .unwrap_or_else(|| user_home().join("Documents"))

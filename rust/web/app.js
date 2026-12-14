@@ -197,7 +197,10 @@ window.renderReview = (data) => {
     $("source-dir").title = active.parent;
     text("file-kind", active.kind);
     for (const [name, field] of Object.entries(fields)) {
-      if (changedFile || document.activeElement !== field) field.value = active[name];
+      // 保留尚未被后端确认的输入。已同步的字段可以接收后台建议，即使仍有焦点。
+      if (changedFile || document.activeElement !== field || field.value === previous?.[name]) {
+        if (field.value !== active[name]) field.value = active[name];
+      }
       field.disabled = data.working;
     }
     text("extension", active.extension);
@@ -208,9 +211,10 @@ window.renderReview = (data) => {
     for (const name of ["original", "pdf", "preview", "preview-tile", "choose", "skip", "approve"]) $(name).disabled = data.working;
     $("retry").disabled = data.working || active.queued;
     $("recent").inert = data.working;
-    text("note", active.queued ? "正在分析。你也可以直接修改归档信息。" : active.note || "请核对文件名和目标文件夹。");
-    text("effect", data.working ? "正在处理文件…" : active.pdf ? "转换完成后保留原 Word 文件。" : "批准后移动原文件。");
-    text("approve", (active.planned ? "批准建夹并" : "批准并") + (active.pdf ? "导出 PDF" : "移动"));
+    const processing = active.pdf ? "正在导出 PDF…" : "正在移动文件…";
+    text("note", data.working ? processing : active.queued ? "正在分析。你也可以直接修改归档信息。" : active.note || "请核对文件名和目标文件夹。");
+    text("effect", data.working ? processing : active.pdf ? "转换完成后保留原 Word 文件。" : "批准后移动原文件。");
+    text("approve", data.working ? processing : (active.planned ? "批准建夹并" : "批准并") + (active.pdf ? "导出 PDF" : "移动"));
     renderRecent(data.recent);
   } else {
     text("empty-title", !data.ready ? "正在读取收件箱…" : data.filter ? data.filter + "暂无待审批文件" : "暂无待审批文件");
@@ -220,8 +224,9 @@ window.renderReview = (data) => {
   text("error", data.error ?? "");
   $("receipt").hidden = !data.receipt;
   if (data.receipt) {
-    text("receipt-name", "已归档 · " + data.receipt.name);
-    $("receipt-name").title = data.receipt.path;
+    text("receipt-name", data.receipt.label + " · " + data.receipt.name);
+    text("receipt-path", data.receipt.path);
+    $("receipt-path").title = data.receipt.path;
   }
   renderPreview(active, data.preview, data.preview_open);
   renderSettings(data.settings, data.roots, data.error);

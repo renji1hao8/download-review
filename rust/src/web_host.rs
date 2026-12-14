@@ -499,10 +499,16 @@ fn state(review: &Review, resource: &PictureResource) -> Result<Value> {
         "profile": draft.profile, "extra": draft.extra, "theme": draft.theme, "allow": draft.allow,
         "startup": draft.startup, "startup_available": review.access
     }));
-    let receipt = review
-        .receipt
-        .as_ref()
-        .map(|path| json!({"path": path, "name": filename(path)}));
+    let receipt = if let Some((path, pdf)) = review.receipt.as_ref() {
+        Some(
+            json!({"path": path, "name": filename(path), "label": if *pdf { "PDF 已导出" } else { "已归档" }}),
+        )
+    } else {
+        review.history.first().map(|row| {
+            json!({"path": row.dest.join(&row.output), "name": row.output,
+                "label": if row.pdf { "上次导出" } else { "上次归档" }})
+        })
+    };
     Ok(
         json!({ "active": active, "items": items, "count": review.items.len(), "filter": review.filter,
         "theme": review.settings.theme, "ready": review.ready, "working": review.working, "error": review.error,

@@ -22,6 +22,14 @@
       <footer class="sidebar-footer"><span class="monitor"><span aria-hidden="true"></span><span id="monitor">正在读取</span></span><button type="button" class="ghost" id="settings">设置</button></footer>
     </aside>
     <main>
+      <div id="error" class="error" role="alert" hidden></div>
+      <div id="receipt" class="receipt" role="status" hidden>
+        <div class="receipt-detail">
+          <strong id="receipt-name"></strong>
+          <span id="receipt-path"></span>
+        </div>
+        <button type="button" class="quiet" id="copy-path">复制路径</button>
+      </div>
       <section id="empty" class="empty">
         <div class="empty-icon" aria-hidden="true"></div>
         <h1 id="empty-title">正在读取收件箱…</h1>
@@ -41,6 +49,7 @@
             </div>
             <button type="button" class="secondary preview-btn" id="preview">预览</button>
           </div>
+          <p id="note" class="note" role="status"></p>
           <div class="field">
             <div class="field-heading"><label for="rule">老师的命名要求</label><button type="button" class="quiet" id="retry">生成建议</button></div>
             <textarea id="rule" rows="3" placeholder="粘贴老师给出的命名或格式要求"></textarea>
@@ -63,7 +72,6 @@
               <button type="button" class="secondary" id="choose">浏览…</button>
             </div>
           </div>
-          <p id="note" class="note" role="status"></p>
         </div>
         <footer class="review-footer">
           <p id="effect"></p>
@@ -71,10 +79,6 @@
           <button type="button" class="primary" id="approve">批准并移动</button>
         </footer>
       </section>
-      <div id="error" class="error" role="alert" hidden></div>
-      <div id="receipt" class="receipt" role="status" hidden>
-        <span id="receipt-name"></span><button type="button" class="quiet" id="copy-path">复制路径</button>
-      </div>
     </main>
   </div>
   <dialog id="preview-dialog" class="preview-dialog" aria-labelledby="preview-title">
