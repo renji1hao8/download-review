@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="system">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>下载归档助手</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" aria-label="收件箱">
+      <div class="brand"><span class="brand-icon" aria-hidden="true"></span><span>归档助手</span></div>
+      <div class="inbox-heading"><h2>收件箱</h2><output id="count" aria-label="待审批数量">0</output></div>
+      <nav class="filters" aria-label="文件来源">
+        <button type="button" data-filter="" aria-pressed="true">全部</button>
+        <button type="button" data-filter="下载" aria-pressed="false">下载</button>
+        <button type="button" data-filter="微信" aria-pressed="false">微信</button>
+      </nav>
+      <ul id="inbox" class="inbox"></ul>
+      <footer class="sidebar-footer"><span class="monitor"><span aria-hidden="true"></span><span id="monitor">正在读取</span></span><button type="button" class="ghost" id="settings">设置</button></footer>
+    </aside>
+    <main>
+      <section id="empty" class="empty">
+        <div class="empty-icon" aria-hidden="true"></div>
+        <h1 id="empty-title">正在读取收件箱…</h1>
+        <p id="empty-text">待审批的文件会显示在这里。</p>
+      </section>
+      <section id="review" class="review" aria-labelledby="review-title" hidden>
+        <div class="sheet">
+          <h1 id="review-title">归档审批</h1>
+          <div class="file-card">
+            <button type="button" class="preview-tile" id="preview-tile" aria-label="预览文件">
+              <span id="file-kind" class="file-type"></span>
+              <img id="thumbnail" alt="当前文件缩略图" hidden>
+            </button>
+            <div class="file-meta">
+              <p class="file-name" id="source-name"></p>
+              <p class="file-path" id="source-dir"></p>
+            </div>
+            <button type="button" class="secondary preview-btn" id="preview">预览</button>
+          </div>
+          <div class="field">
+            <div class="field-heading"><label for="rule">老师的命名要求</label><button type="button" class="quiet" id="retry">生成建议</button></div>
+            <textarea id="rule" rows="3" placeholder="粘贴老师给出的命名或格式要求"></textarea>
+          </div>
+          <div class="field">
+            <div class="field-heading">
+              <label for="stem">提交文件名</label>
+              <div class="filters compact" id="formats" aria-label="输出格式" hidden>
+                <button type="button" id="original" aria-pressed="true">原格式</button>
+                <button type="button" id="pdf" aria-pressed="false">导出 PDF</button>
+              </div>
+            </div>
+            <div class="name-wrap"><input id="stem" type="text" autocomplete="off" spellcheck="false"><output id="extension" aria-label="扩展名"></output></div>
+          </div>
+          <div class="field">
+            <div class="field-heading"><label for="dest">目标文件夹</label><span id="new-folder" class="hint" hidden>批准后新建</span></div>
+            <div class="path-row">
+              <input id="dest" type="text" autocomplete="off" spellcheck="false" placeholder="输入或粘贴文件夹路径">
+              <details id="recent" class="recent" hidden><summary class="secondary">最近</summary><ul id="recent-list"></ul></details>
+              <button type="button" class="secondary" id="choose">浏览…</button>
+            </div>
+          </div>
+          <p id="note" class="note" role="status"></p>
+        </div>
+        <footer class="review-footer">
+          <p id="effect"></p>
+          <button type="button" class="ghost" id="skip">跳过</button>
+          <button type="button" class="primary" id="approve">批准并移动</button>
+        </footer>
+      </section>
+      <div id="error" class="error" role="alert" hidden></div>
+      <div id="receipt" class="receipt" role="status" hidden>
+        <span id="receipt-name"></span><button type="button" class="quiet" id="copy-path">复制路径</button>
+      </div>
+    </main>
+  </div>
+  <dialog id="preview-dialog" class="preview-dialog" aria-labelledby="preview-title">
+    <header><h2 id="preview-title">文件预览</h2><button type="button" class="ghost" id="close-preview" aria-label="关闭预览">关闭</button></header>
+    <div class="preview-body">
+      <img id="preview-image" alt="文件预览图" hidden>
+      <pre id="preview-text" hidden></pre>
+      <p id="preview-status" role="status">正在读取预览…</p>
+    </div>
+  </dialog>
+  <dialog id="settings-dialog" class="settings-dialog" aria-labelledby="settings-title">
+    <header><h2 id="settings-title">设置</h2><button type="button" class="ghost" id="close-settings">取消</button></header>
+    <form id="settings-form">
+      <div class="settings-content">
+        <div class="profile-grid">
+          <label>学号<input name="学号" autocomplete="off"></label>
+          <label>姓名<input name="姓名" autocomplete="off"></label>
+          <label>班级<input name="班级" autocomplete="off"></label>
+          <label>专业<input name="专业" autocomplete="off"></label>
+        </div>
+        <label class="settings-field">外观<select name="theme"><option value="system">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option></select></label>
+        <label class="check"><input type="checkbox" name="startup">登录 Windows 后在托盘运行</label>
+        <label class="check"><input type="checkbox" name="allow">文件名不足时，允许向 Codex Luna 发送正文片段</label>
+        <div class="field-heading"><h3>监听目录</h3><button type="button" class="secondary" id="add-root">添加微信目录…</button></div>
+        <ul id="roots" class="roots"></ul>
+        <p id="settings-error" class="error inline" role="alert" hidden></p>
+      </div>
+      <footer><button type="submit" class="primary">保存设置</button></footer>
+    </form>
+  </dialog>
+</body>
+</html>
